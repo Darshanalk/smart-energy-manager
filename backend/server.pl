@@ -18,12 +18,12 @@ health_handler(_Request) :-
 
 % Browser CORS preflight request.
 options_handler(Request) :-
-    cors_enable(Request, [methods([post, options]), headers(['content-type'])]),
+    cors_enable(Request, [methods([post, options]), headers([content_type])]),
     format('Content-type: text/plain~n~n').
 
 % Read JSON, validate the selected appliances, and return the Prolog result.
 optimize_handler(Request) :-
-    cors_enable(Request, [methods([post, options]), headers(['content-type'])]),
+    cors_enable(Request, [methods([post, options]), headers([content_type])]),
     http_read_json_dict(Request, Input),
     (   get_dict(appliances, Input, Items),
         is_list(Items),
