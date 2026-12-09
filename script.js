@@ -1,6 +1,6 @@
 // Smart Energy Manager frontend.
 // Replace the placeholder with your deployed Prolog API URL.
-const API_URL = "https://smart-energy-manager-25547.containers.snapdeploy.app";
+const API_URL = "https://smart-energy-manager-25547.containers.snapdeploy.app/api/optimize";
 
 const appliances = [
 {name:"Fridge",priority:1,icon:"❄️",watts:300},
@@ -91,7 +91,7 @@ async function optimizeEnergy(){
     const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({appliances:selected})});
     if(!response.ok)throw new Error("Backend returned HTTP "+response.status);
     displayResults(await response.json());
-  }catch(error){showError("Could not connect to the Prolog backend. "+error.message+" Check that the Render service is deployed and awake.");}
+  }catch(error){showError("Could not connect to the Prolog backend. "+error.message+" Check that your backend service is deployed and awake.");}
   finally{calculateButton.disabled=false;calculateButton.textContent="Optimize energy →";}
 }
 function clearSelection(){
