@@ -7,12 +7,18 @@
 
 :- http_handler(root(api/optimize), optimize_handler, [method(post)]).
 :- http_handler(root(api/optimize), options_handler, [method(options)]).
+:- http_handler(root(health), health_handler, [method(get)]).
 
-% Browser preflight request.
+% Simple endpoint for Render health checks.
+health_handler(_Request) :-
+    reply_json_dict(_{status:ok}).
+
+% Browser CORS preflight request.
 options_handler(Request) :-
     cors_enable(Request, [methods([post, options]), headers(['content-type'])]),
     format('Content-type: text/plain~n~n').
 
+% Read JSON, validate the selected appliances, and return the Prolog result.
 optimize_handler(Request) :-
     cors_enable(Request, [methods([post, options]), headers(['content-type'])]),
     http_read_json_dict(Request, Input),
@@ -35,7 +41,8 @@ json_to_item(Json, item(Name, Watts)) :-
 
 server :-
     ( getenv('PORT', PortText) -> atom_number(PortText, Port) ; Port = 8080 ),
-    http_server(http_dispatch, [port(Port), workers(4)]).
+    % Render routes public traffic to the container's network interface.
+    http_server(http_dispatch, [port('0.0.0.0':Port), workers(4)]).
 
 :- initialization(main, main).
 main :- server.
