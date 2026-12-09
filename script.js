@@ -1,6 +1,6 @@
 // Smart Energy Manager frontend.
 // Replace the placeholder with your deployed Prolog API URL.
-const API_URL = "https://YOUR-RENDER-URL.onrender.com/api/optimize";
+const API_URL = "https://smart-energy-manager-25547.containers.snapdeploy.app";
 
 const appliances = [
 {name:"Fridge",priority:1,icon:"❄️",watts:300},
