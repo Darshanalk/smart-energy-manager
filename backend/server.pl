@@ -12,18 +12,19 @@
 :- http_handler(root(api/optimize), options_handler, [method(options)]).
 :- http_handler(root(health), health_handler, [method(get)]).
 
-% Simple endpoint for Render health checks.
+% Health-check endpoint.
 health_handler(_Request) :-
     reply_json_dict(_{status:ok}).
 
-% Browser CORS preflight request.
+% Handle the browser's CORS preflight request.
+% SWI-Prolog echoes the requested headers when headers/1 is omitted.
 options_handler(Request) :-
-    cors_enable(Request, [methods([post, options]), headers([content_type])]),
-    format('Content-type: text/plain~n~n').
+    cors_enable(Request, [methods([post])]),
+    format('~n').
 
 % Read JSON, validate the selected appliances, and return the Prolog result.
 optimize_handler(Request) :-
-    cors_enable(Request, [methods([post, options]), headers([content_type])]),
+    cors_enable,
     http_read_json_dict(Request, Input),
     (   get_dict(appliances, Input, Items),
         is_list(Items),
@@ -44,9 +45,7 @@ json_to_item(Json, item(Name, Watts)) :-
 
 server :-
     ( getenv('PORT', PortText) -> atom_number(PortText, Port) ; Port = 8080 ),
-    % Render routes public traffic to the container's network interface.
     http_server(http_dispatch, [port('0.0.0.0':Port), workers(4)]),
-    % Keep the main Prolog process alive; http_server/2 runs in background threads.
     thread_get_message(stop).
 
 :- initialization(main, main).
