@@ -3,6 +3,9 @@
 :- use_module(library(http/http_json)).
 :- use_module(library(http/http_cors)).
 
+% Allow the GitHub Pages frontend to call this API.
+:- set_setting(http:cors, ['https://darshanalk.github.io']).
+
 :- consult('energy_manager.pl').
 
 :- http_handler(root(api/optimize), optimize_handler, [method(post)]).
