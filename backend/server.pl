@@ -42,7 +42,9 @@ json_to_item(Json, item(Name, Watts)) :-
 server :-
     ( getenv('PORT', PortText) -> atom_number(PortText, Port) ; Port = 8080 ),
     % Render routes public traffic to the container's network interface.
-    http_server(http_dispatch, [port('0.0.0.0':Port), workers(4)]).
+    http_server(http_dispatch, [port('0.0.0.0':Port), workers(4)]),
+    % Keep the main Prolog process alive; http_server/2 runs in background threads.
+    thread_get_message(stop).
 
 :- initialization(main, main).
 main :- server.
