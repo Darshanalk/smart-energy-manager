@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="Smart Energy Manager optimizes household appliance power consumption.">
+  <title>Smart Energy Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+<div class="shell">
+  <header><a class="brand" href="#"><span class="bolt">⚡</span> Smart<span class="muted-brand">Energy</span></a><span class="top-note">● ENERGY OPTIMIZER</span></header>
+  <main>
+    <section class="hero">
+      <div><p class="eyebrow">INTELLIGENT POWER MANAGEMENT</p><h1>Use energy<br><span>more wisely.</span></h1><p class="intro">Select the appliances you plan to use. The Prolog energy engine checks your power limit and recommends which appliances can keep running.</p></div>
+      <div class="hero-art" aria-hidden="true">ϟ</div>
+    </section>
+    <section class="overview">
+      <article><label>CURRENT MODE</label><strong id="mode-value">Checking…</strong><small id="mode-note">Sri Lanka time</small></article>
+      <article><label>POWER LIMIT</label><strong><span id="limit-value">—</span> W</strong><small>Allowed consumption</small></article>
+      <article><label>SELECTED LOAD</label><strong><span id="selected-total">0</span> W</strong><small id="selected-count">0 appliances selected</small></article>
+    </section>
+    <section>
+      <div class="section-head"><div><p class="eyebrow">STEP 01 / APPLIANCES</p><h2>Build your energy list</h2><p class="muted">Select appliances and enter their power consumption in watts.</p></div><button class="text-button" id="clear-button" type="button">Clear selection ↗</button></div>
+      <div class="legend"><span>🟢 Priority 1 — Essential</span><span>🟡 Priority 2 — Important</span><span>⚪ Priority 3 — Optional</span></div>
+      <div class="appliance-grid" id="appliance-list"></div>
+      <div class="action-panel"><div><strong>Ready to optimize?</strong><p>Your selections will be processed by the Prolog optimization engine.</p></div><button class="primary-button" id="calculate-button" type="button">Optimize energy <b>→</b></button></div>
+      <p class="error" id="error-message" role="alert" hidden></p>
+    </section>
+    <section class="results" id="results-section" hidden aria-live="polite">
+      <div class="section-head"><div><p class="eyebrow">STEP 02 / RECOMMENDATION</p><h2>Your optimization results</h2><p class="muted">Recommendations returned by your Prolog backend.</p></div><span class="status-pill" id="status-pill">—</span></div>
+      <div class="metrics"><article><label>BEFORE OPTIMIZATION</label><strong id="original-total">—</strong><small>W</small></article><article><label>RECOMMENDED LOAD</label><strong id="final-total">—</strong><small>W</small></article><article><label>POWER LIMIT</label><strong id="result-limit">—</strong><small>W</small></article></div>
+      <div class="result-grid"><article class="result-card"><h3>✓ Keep running</h3><p class="muted">Recommended appliances</p><ul id="running-list"></ul></article><article class="result-card"><h3>⏻ Turn off</h3><p class="muted">To stay within the limit</p><ul id="turned-off-list"></ul></article></div>
+      <p class="disclaimer">This is an advisory calculation based on the wattages entered. Check appliance labels and follow household electrical safety requirements.</p>
+    </section>
+  </main>
+  <footer><span>SMART ENERGY MANAGER</span><span>Powered by Prolog logic</span></footer>
+</div>
+</body>
+</html>
