@@ -1,6 +1,6 @@
 // Smart Energy Manager frontend.
-// Replace the placeholder with your deployed Prolog API URL.
 const API_URL = "https://smart-energy-manager-25547.containers.snapdeploy.app/api/optimize";
+const BACKEND_HEALTH_URL = "https://smart-energy-manager-25547.containers.snapdeploy.app/health";
 
 const appliances = [
 {name:"Fridge",priority:1,icon:"❄️",watts:300},
@@ -28,6 +28,8 @@ const appliances = [
 const applianceList=document.getElementById("appliance-list");
 const calculateButton=document.getElementById("calculate-button");
 const errorMessage=document.getElementById("error-message");
+const connectionStatus=document.getElementById("connection-status");
+const connectionMessage=document.getElementById("connection-message");
 const resultsSection=document.getElementById("results-section");
 
 function renderAppliances(){
@@ -62,6 +64,12 @@ function updateSummary(){
 }
 function showError(message){errorMessage.textContent=message;errorMessage.hidden=false;}
 function hideError(){errorMessage.hidden=true;errorMessage.textContent="";}
+function showConnectionStatus(message){connectionMessage.textContent=message;connectionStatus.hidden=false;}
+function hideConnectionStatus(){connectionStatus.hidden=true;connectionMessage.textContent="";}
+function showWakeHelp(message){
+  showConnectionStatus(message+" Open the backend health page in a new tab. Wait until it displays status: ok, then return here and click Optimize energy again.");
+  document.getElementById("wake-server-link").hidden=false;
+}
 function renderList(id,items,emptyText){
   const list=document.getElementById(id);list.innerHTML="";
   if(!Array.isArray(items)||items.length===0){const li=document.createElement("li");li.className="empty-result";li.textContent=emptyText;list.appendChild(li);return;}
@@ -81,22 +89,37 @@ function displayResults(data){
   resultsSection.hidden=false;resultsSection.scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function optimizeEnergy(){
-  hideError();const selected=getSelected();
+  hideError();hideConnectionStatus();
+  const selected=getSelected();
   if(selected.length===0){showError("Please select at least one appliance.");return;}
   const invalid=selected.find(item=>!Number.isFinite(item.watts)||item.watts<=0);
   if(invalid){showError("Enter a wattage greater than zero for "+invalid.name+".");return;}
-  if(API_URL.includes("YOUR-RENDER-URL")){showError("Configure API_URL in script.js with your deployed Render backend URL first.");return;}
-  calculateButton.disabled=true;calculateButton.textContent="Optimizing…";
+  calculateButton.disabled=true;calculateButton.textContent="Connecting…";
+  showConnectionStatus("Checking the Prolog server…");
   try{
     const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({appliances:selected})});
+    if(response.status===503){
+      showWakeHelp("Your SnapDeploy backend is sleeping.");
+      return;
+    }
     if(!response.ok)throw new Error("Backend returned HTTP "+response.status);
-    displayResults(await response.json());
-  }catch(error){showError("Could not connect to the Prolog backend. "+error.message+" Check that your backend service is deployed and awake.");}
-  finally{calculateButton.disabled=false;calculateButton.textContent="Optimize energy →";}
+    const data=await response.json();
+    hideConnectionStatus();
+    displayResults(data);
+  }catch(error){
+    if(error instanceof TypeError || /Failed to fetch|NetworkError/i.test(error.message)){
+      showWakeHelp("The Prolog server could not be reached. It may be sleeping, or there may be a network/CORS issue.");
+    }else{
+      hideConnectionStatus();
+      showError("The optimization request failed. "+error.message);
+    }
+  }finally{
+    calculateButton.disabled=false;calculateButton.textContent="Optimize energy →";
+  }
 }
 function clearSelection(){
   appliances.forEach((appliance,index)=>{document.getElementById("select-"+index).checked=false;document.getElementById("watts-"+index).value=appliance.watts;document.querySelector('[data-index="'+index+'"]').classList.remove("selected");});
-  resultsSection.hidden=true;hideError();updateSummary();
+  resultsSection.hidden=true;hideError();hideConnectionStatus();updateSummary();
 }
 function updateLocalModePreview(){
   const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Colombo",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
