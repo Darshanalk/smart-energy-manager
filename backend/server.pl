@@ -17,10 +17,11 @@ health_handler(_Request) :-
     reply_json_dict(_{status:ok}).
 
 % Handle the browser's CORS preflight request.
-% SWI-Prolog echoes the requested headers when headers/1 is omitted.
+% Pass an empty header list to avoid SWI-Prolog's automatic header
+% conversion, then explicitly allow the Content-Type request header.
 options_handler(Request) :-
-    cors_enable(Request, [methods([post])]),
-    format('~n').
+    cors_enable(Request, [methods([post]), headers([])]),
+    format('Access-Control-Allow-Headers: Content-Type~n~n').
 
 % Read JSON, validate the selected appliances, and return the Prolog result.
 optimize_handler(Request) :-
@@ -49,4 +50,3 @@ server :-
     thread_get_message(stop).
 
 :- initialization(main, main).
-main :- server.
