@@ -8,17 +8,25 @@
 
 :- consult('energy_manager.pl').
 
-:- http_handler(root(api/optimize), optimize_handler, [method(post)]).
-:- http_handler(root(api/optimize), options_handler, [method(options)]).
+% Register ONE handler for both methods at this path.
+% Separate handlers at the same path can shadow each other in SWI-Prolog.
+:- http_handler(root(api/optimize), api_handler, [methods([post, options])]).
 :- http_handler(root(health), health_handler, [method(get)]).
 
 % Health-check endpoint.
 health_handler(_Request) :-
     reply_json_dict(_{status:ok}).
 
+% Dispatch POST and OPTIONS requests to their respective handlers.
+api_handler(Request) :-
+    (   memberchk(method(options), Request)
+    ->  options_handler(Request)
+    ;   memberchk(method(post), Request)
+    ->  optimize_handler(Request)
+    ;   throw(http_reply(method_not_allowed))
+    ).
+
 % Handle the browser's CORS preflight request.
-% Pass an empty header list to avoid SWI-Prolog's automatic header
-% conversion, then explicitly allow the Content-Type request header.
 options_handler(Request) :-
     cors_enable(Request, [methods([post]), headers([])]),
     format('Access-Control-Allow-Headers: Content-Type~n~n').
