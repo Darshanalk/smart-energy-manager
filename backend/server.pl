@@ -49,4 +49,7 @@ server :-
     http_server(http_dispatch, [port('0.0.0.0':Port), workers(4)]),
     thread_get_message(stop).
 
+% The "main" initialization mode passes command-line arguments to main/1.
 :- initialization(main, main).
+main(_Argv) :-
+    server.
