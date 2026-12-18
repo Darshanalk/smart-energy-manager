@@ -29,6 +29,10 @@
       <div class="legend"><span>🟢 Priority 1 — Essential</span><span>🟡 Priority 2 — Important</span><span>⚪ Priority 3 — Optional</span></div>
       <div class="appliance-grid" id="appliance-list"></div>
       <div class="action-panel"><div><strong>Ready to optimize?</strong><p>Your selections will be processed by the Prolog optimization engine.</p></div><button class="primary-button" id="calculate-button" type="button">Optimize energy <b>→</b></button></div>
+      <div class="connection-status" id="connection-status" role="status" aria-live="polite" hidden>
+        <p id="connection-message"></p>
+        <a id="wake-server-link" href="https://smart-energy-manager-25547.containers.snapdeploy.app/health" target="_blank" rel="noopener" hidden>Open backend health page ↗</a>
+      </div>
       <p class="error" id="error-message" role="alert" hidden></p>
     </section>
     <section class="results" id="results-section" hidden aria-live="polite">
